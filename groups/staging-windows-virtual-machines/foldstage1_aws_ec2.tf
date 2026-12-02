@@ -26,10 +26,7 @@ module "foldstage_1_ec2" {
   get_password_data      = var.get_password_data
 
   vpc_security_group_ids = [
-     #  module.foldstage_1_ec2_security_group.security_group_id,
-     #  data.aws_security_group.rdp_shared.id
-
-    module.test_2019_1_ec2_security_group.security_group_id,
+    module.foldstage_1_ec2_security_group.security_group_id,
     data.aws_security_group.rdp_shared.id
   ]
 
