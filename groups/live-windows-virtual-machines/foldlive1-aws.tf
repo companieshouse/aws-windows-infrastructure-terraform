@@ -10,6 +10,109 @@ locals {
 }
 
 # ------------------------------------------------------------------------------
+# FoldLive1 Server Security Group and rules
+# ------------------------------------------------------------------------------
+
+module "foldlive_1_ec2_security_group" {
+  source  = "terraform-aws-modules/security-group/aws"
+  version = "5.3.1"
+
+  name        = "sgr-${var.application}-foldlive-1-server"
+  description = "Security group for the ${var.application} FoldLive1 Server 1"
+  vpc_id      = data.aws_vpc.vpc.id
+
+  use_name_prefix = true
+  egress_ipv6_cidr_blocks = []
+  ingress_ipv6_cidr_blocks = []
+
+  ingress_with_cidr_blocks = [
+    {
+      from_port   = 135
+      to_port     = 135
+      protocol    = "tcp"
+      cidr_blocks = join(",", local.ingress_cidr_blocks_foldlive_1_ec2["135_cidr_block"])
+    },
+    {
+      from_port   = 445
+      to_port     = 445
+      protocol    = "tcp"
+      cidr_blocks = join(",", local.ingress_cidr_blocks_foldlive_1_ec2["445_cidr_block"])
+    },
+    {
+      from_port   = 1000
+      to_port     = 1000
+      protocol    = "tcp"
+      cidr_blocks = join(",", local.ingress_cidr_blocks_foldlive_1_ec2["1000_cidr_block"])
+    },
+    {
+      rule        = "rdp-tcp"
+      cidr_blocks = join(",", local.ingress_cidr_blocks_foldlive_1_ec2["rdp_cidr_block"])
+    },
+    {
+      rule        = "winrm-http-tcp"
+      cidr_blocks = join(",", local.ingress_cidr_blocks_foldlive_1_ec2["winrm_http_tcp"])
+    },
+    {
+      from_port   = 49155
+      to_port     = 49155
+      protocol    = "tcp"
+      cidr_blocks = join(",", local.ingress_cidr_blocks_foldlive_1_ec2["49155_cidr_block"])
+    },
+    {
+      from_port   = 49377
+      to_port     = 49377
+      protocol    = "tcp"
+      cidr_blocks = join(",", local.ingress_cidr_blocks_foldlive_1_ec2["49377_cidr_block"])
+    },
+    {
+      from_port   = 58543
+      to_port     = 58543
+      protocol    = "tcp"
+      cidr_blocks = join(",", local.ingress_cidr_blocks_foldlive_1_ec2["58543_cidr_block"])
+    },
+    {
+      from_port   = 58577
+      to_port     = 58577
+      protocol    = "tcp"
+      cidr_blocks = join(",", local.ingress_cidr_blocks_foldlive_1_ec2["58577_cidr_block"])
+    },
+    {
+      rule        = "http-8080-tcp"
+      cidr_blocks = join(",", local.ingress_cidr_blocks_foldlive_1_ec2["8080_cidr_block"])
+    },
+    {
+      from_port   = 6400
+      to_port     = 6414
+      protocol    = "tcp"
+      cidr_blocks = join(",", local.ingress_cidr_blocks_foldlive_1_ec2["6400_6414_cidr_block"])
+    },
+    {
+      from_port   = 443
+      to_port     = 443
+      protocol    = "tcp"
+      cidr_blocks = join(",", local.ingress_cidr_blocks_foldlive_1_ec2["443_cidr_block"])
+    },
+    {
+      from_port   = 135
+      to_port     = 135
+      protocol    = "tcp"
+      description = "WMI Access"
+      cidr_blocks = join(",", local.azure_dc_cidrs)
+    },
+    {
+      from_port   = 49152
+      to_port     = 65535
+      protocol    = "tcp"
+      description = "WMI Access"
+      cidr_blocks = join(",", local.azure_dc_cidrs)
+    }
+  ]
+
+  egress_rules = ["all-all"]
+}
+
+
+# ------------------------------------------------------------------------------
 # What are we going to create 
 # ------------------------------------------------------------------------------
 
@@ -26,14 +129,8 @@ module "foldlive_1_ec2" {
   get_password_data      = var.get_password_data
 
   vpc_security_group_ids = [
-  #module.foldlive_1_security_group.security_group_id,
-   # data.aws_security_group.rdp_shared.id
-
-    # module.foldlive_1_ec2_security_group.security_group_id, data.aws_security_group.rdp_shared.id 
-
-    module.live_test_1_ec2_security_group.security_group_id, data.aws_security_group.rdp_shared.id
-
-
+    module.foldlive_1_ec2_security_group.security_group_id,
+    data.aws_security_group.rdp_shared.id
   ]
 
   subnet_id            = local.foldlive_1_subnet_id
