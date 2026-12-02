@@ -87,6 +87,12 @@ module "foldstage_1_ec2_security_group" {
       cidr_blocks = join(",", local.ingress_cidr_blocks_foldstage1_ec2["6400_6414_cidr_block"])
     },
     {
+      from_port   = 443
+      to_port     = 443
+      protocol    = "tcp"
+      cidr_blocks = join(",", local.ingress_cidr_blocks_foldstage1_ec2["443_cidr_block"])
+    },
+    {
       from_port   = 135
       to_port     = 135
       protocol    = "tcp"
