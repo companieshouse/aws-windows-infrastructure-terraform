@@ -256,7 +256,7 @@ locals {
   #  Live foldlive_1 Security Group Variables
   # ------------------------------------------------------------------------------
 
-  ingress_cidr_blocks_foldlive_1 = jsondecode(local.foldlive_1_ec2_data["ingress-cidr-blocks"])
+  ingress_cidr_blocks_foldlive_1_ec2 = jsondecode(local.foldlive_1_ec2_data["ingress-cidr-blocks"])
 
   
   # ------------------------------------------------------------------------------
